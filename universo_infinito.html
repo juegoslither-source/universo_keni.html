@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Universo Infinito ∞ Keni 💖</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body{margin:0;overflow:hidden;background:black;font-family:Arial;}
+#intro{
+position:absolute;width:100%;height:100%;
+display:flex;flex-direction:column;
+justify-content:center;align-items:center;
+background:radial-gradient(circle,#000 40%,#020024 100%);
+color:white;z-index:20;text-align:center;
+}
+button{
+padding:12px 25px;
+font-size:18px;
+border:none;border-radius:12px;
+background:#ff2e93;color:white;
+cursor:pointer;margin:8px;
+}
+#choices{
+position:absolute;bottom:40px;width:100%;
+display:none;justify-content:center;
+z-index:25;
+}
+#messageBox{
+position:absolute;top:40px;width:100%;
+text-align:center;color:white;
+font-size:22px;z-index:30;
+}
+</style>
+</head>
+<body>
+
+<div id="intro">
+<h1>🌙</h1>
+<h2>Una gatita kawaii te abraza 💕</h2>
+<button onclick="startStory()">Comenzar viaje</button>
+</div>
+
+<div id="messageBox"></div>
+
+<div id="choices">
+<button onclick="finalYes()">💖 Sí, quiero</button>
+<button onclick="moreSurprise()">🌹 Sorpréndeme más</button>
+<button onclick="promise()">💍 Hazme una promesa eterna</button>
+</div>
+
+<audio id="music" loop>
+<source src="https://cdn.pixabay.com/audio/2022/03/15/audio_5b9f6f61b3.mp3" type="audio/mp3">
+</audio>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://threejs.org/examples/js/controls/OrbitControls.js"></script>
+<script src="https://threejs.org/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://threejs.org/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://threejs.org/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<script src="https://threejs.org/examples/js/loaders/FontLoader.js"></script>
+<script src="https://threejs.org/examples/js/geometries/TextGeometry.js"></script>
+
+<script>
+
+let scene,camera,renderer,composer,controls;
+let saturn, portal;
+let stage=0;
+
+function startStory(){
+document.getElementById("intro").style.display="none";
+document.getElementById("music").play();
+init();
+animate();
+narrative();
+}
+
+function init(){
+scene=new THREE.Scene();
+camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,0.1,3000);
+camera.position.set(0,10,60);
+
+renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(window.devicePixelRatio);
+document.body.appendChild(renderer.domElement);
+
+controls=new THREE.OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;
+
+const light=new THREE.PointLight(0xffffff,2);
+light.position.set(100,100,100);
+scene.add(light);
+
+createUniverse();
+
+const renderScene=new THREE.RenderPass(scene,camera);
+const bloom=new THREE.UnrealBloomPass(
+new THREE.Vector2(innerWidth,innerHeight),
+1.8,0.4,0.85
+);
+composer=new THREE.EffectComposer(renderer);
+composer.addPass(renderScene);
+composer.addPass(bloom);
+
+window.addEventListener('resize',()=>{
+camera.aspect=innerWidth/innerHeight;
+camera.updateProjectionMatrix();
+renderer.setSize(innerWidth,innerHeight);
+composer.setSize(innerWidth,innerHeight);
+});
+}
+
+function createUniverse(){
+let geo=new THREE.BufferGeometry();
+let vertices=[];
+for(let i=0;i<8000;i++){
+vertices.push((Math.random()-0.5)*2000);
+vertices.push((Math.random()-0.5)*2000);
+vertices.push((Math.random()-0.5)*2000);
+}
+geo.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));
+let mat=new THREE.PointsMaterial({color:0xffffff,size:1});
+let stars=new THREE.Points(geo,mat);
+scene.add(stars);
+
+portal=new THREE.Mesh(
+new THREE.TorusGeometry(15,3,30,100),
+new THREE.MeshBasicMaterial({color:0x9900ff})
+);
+portal.position.z=-200;
+scene.add(portal);
+}
+
+function narrative(){
+let text=document.getElementById("messageBox");
+let messages=[
+"Desde el momento que te vi… 🌠",
+"Mi universo cambió… 💫",
+"Todo ahora gira alrededor de ti… 🪐"
+];
+
+let i=0;
+let interval=setInterval(()=>{
+text.innerHTML=messages[i];
+i++;
+if(i>=messages.length){
+clearInterval(interval);
+setTimeout(()=>{
+travelThroughPortal();
+},2000);
+}
+},3000);
+}
+
+function travelThroughPortal(){
+let speed=0;
+let move=setInterval(()=>{
+camera.position.z-=2;
+portal.rotation.x+=0.1;
+portal.rotation.y+=0.1;
+speed+=1;
+if(speed>120){
+clearInterval(move);
+createSaturn();
+document.getElementById("choices").style.display="flex";
+}
+},30);
+}
+
+function createSaturn(){
+const texture=new THREE.TextureLoader().load("https://threejsfundamentals.org/threejs/resources/images/saturn.jpg");
+const geo=new THREE.SphereGeometry(20,128,128);
+const mat=new THREE.MeshStandardMaterial({map:texture});
+saturn=new THREE.Mesh(geo,mat);
+saturn.position.z=-400;
+scene.add(saturn);
+
+const ringGeo=new THREE.RingGeometry(28,36,256);
+const ringMat=new THREE.MeshBasicMaterial({color:0xff66cc,side:THREE.DoubleSide});
+let rings=new THREE.Mesh(ringGeo,ringMat);
+rings.rotation.x=Math.PI/2;
+rings.position.z=-400;
+scene.add(rings);
+
+createGoldenText();
+createHearts(-400);
+}
+
+function createGoldenText(){
+const loader=new THREE.FontLoader();
+loader.load("https://threejs.org/examples/fonts/helvetiker_regular.typeface.json",function(font){
+const geo=new THREE.TextGeometry("KENI",{
+font:font,size:6,height:2
+});
+const mat=new THREE.MeshStandardMaterial({color:0xffd700,emissive:0xffaa00});
+let text=new THREE.Mesh(geo,mat);
+text.position.set(-12,-5,-380);
+scene.add(text);
+});
+}
+
+function createHearts(zPos){
+for(let i=0;i<12;i++){
+let geo=new THREE.SphereGeometry(2,16,16);
+let mat=new THREE.MeshBasicMaterial({color:0xff0000});
+let heart=new THREE.Mesh(geo,mat);
+let angle=(i/12)*Math.PI*2;
+heart.position.set(Math.cos(angle)*45,0,zPos);
+scene.add(heart);
+}
+}
+
+function finalYes(){
+supernova();
+alert("Desde hoy… mi universo tiene tu nombre 💖✨");
+}
+
+function moreSurprise(){
+alert("El universo aún guarda más para ti 🌌💕");
+}
+
+function promise(){
+alert("Prometo que mi amor será infinito ♾️💍");
+}
+
+function supernova(){
+let geo=new THREE.SphereGeometry(5,32,32);
+let mat=new THREE.MeshBasicMaterial({color:0xffffff});
+let explosion=new THREE.Mesh(geo,mat);
+explosion.position.z=-380;
+scene.add(explosion);
+let grow=setInterval(()=>{
+explosion.scale.multiplyScalar(1.2);
+if(explosion.scale.x>50) clearInterval(grow);
+},50);
+}
+
+function animate(){
+requestAnimationFrame(animate);
+if(saturn) saturn.rotation.y+=0.002;
+controls.update();
+composer.render();
+}
+
+</script>
+</body>
+</html>
